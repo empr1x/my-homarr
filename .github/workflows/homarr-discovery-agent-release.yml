@@ -24,8 +24,9 @@ jobs:
           go test ./...
           go vet ./...
           mkdir -p dist
-          GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/homarr-discovery-agent-linux-amd64 .
-          GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/homarr-discovery-agent-linux-arm64 .
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/homarr-discovery-agent-linux-amd64 .
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/homarr-discovery-agent-linux-arm64 .
+          (cd dist && sha256sum homarr-discovery-agent-* > SHA256SUMS)
       - name: Upload binaries
         uses: actions/upload-artifact@v7
         with:
@@ -38,4 +39,5 @@ jobs:
           files: |
             tools/homarr-discovery-agent/dist/homarr-discovery-agent-linux-amd64
             tools/homarr-discovery-agent/dist/homarr-discovery-agent-linux-arm64
+            tools/homarr-discovery-agent/dist/SHA256SUMS
           generate_release_notes: true
