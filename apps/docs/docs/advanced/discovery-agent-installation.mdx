@@ -1,0 +1,15 @@
+---
+title: Discovery agent installation
+---
+
+The Linux discovery agent supports VMs, LXC containers, and other Linux hosts, including Alpine Linux. Release binaries are static and include a sibling `SHA256SUMS` manifest.
+
+The POSIX shell installer uses curl or wget and verifies every binary before placing it in `/usr/local/bin`. Set `HOMARR_AGENT_SHA256` to a trusted 64-character hexadecimal SHA256 digest to pin the binary. The pin is authoritative even if verification skipping is requested. Without a pin, the installer requires a matching filename entry in `SHA256SUMS` from the same directory as the binary URL or local file. Missing or mismatched checksums abort installation.
+
+`HOMARR_AGENT_BINARY_URL` selects a local file or direct binary URL. `HOMARR_AGENT_RELEASE_URL` overrides the default binary URL under `HOMARR_URL/api/discovery-agent/`. Both use a sibling `SHA256SUMS` unless pinned. `HOMARR_AGENT_SKIP_VERIFY=1` explicitly bypasses verification only when no pin is set and prints a warning.
+
+Prefer a TLS (`https://`) Homarr URL. With HTTP, tokens and reports are unencrypted, and a checksum from that server protects against corruption rather than a malicious server. A trusted binary pin does not authenticate the installer script itself.
+
+On systemd hosts, the installer enables the service with automatic restarts. A sandbox setup failure (226/NAMESPACE), which can occur in unprivileged LXC, triggers one retry without `ProtectSystem`, `ProtectHome`, and `PrivateTmp`; `NoNewPrivileges` remains enabled. The installer prints a notice when applying this fallback.
+
+On Alpine/OpenRC, the installer uses `supervise-daemon`, enables the service in the default runlevel, and starts it with `rc-service`. On hosts without either supported init system, it installs the binary and root-only (0600) environment file and prints a manual start command.
